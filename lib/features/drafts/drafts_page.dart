@@ -5,7 +5,7 @@ import 'package:chengpian/models/draft.dart';
 import 'package:chengpian/widgets/draft_row.dart';
 import 'package:chengpian/widgets/empty_hint.dart';
 import 'package:chengpian/widgets/hairline.dart';
-import 'package:chengpian/widgets/page_header.dart';
+import 'package:chengpian/widgets/quiet_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +19,15 @@ class DraftsPage extends ConsumerStatefulWidget {
 class _DraftsPageState extends ConsumerState<DraftsPage> {
   DraftFilter _filter = DraftFilter.all;
 
+  static const _filters = [
+    DraftFilter.all,
+    DraftFilter.recording,
+    DraftFilter.transcribed,
+    DraftFilter.pending,
+    DraftFilter.completed,
+    DraftFilter.published,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final drafts = ref.watch(draftListProvider).value ?? const <Draft>[];
@@ -30,30 +39,29 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: top),
-          const PageHeader(title: '稿库', subtitle: '按状态看看所有文稿'),
+          SizedBox(height: top + 12),
           SizedBox(
             height: 44,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
-                for (final f in DraftFilter.values)
-                  _FilterChip(
-                    label: f.label,
-                    selected: _filter == f,
-                    onTap: () => setState(() => _filter = f),
+                for (final f in _filters)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
+                    child: InkChoice(f.label, _filter == f, () => setState(() => _filter = f)),
                   ),
               ],
             ),
           ),
+          const SizedBox(height: 4),
           const Hairline(),
           Expanded(
             child: visible.isEmpty
                 ? ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     children: const [
-                      EmptyHint(title: '这里还是空的', detail: '可以从首页开始录音，或先新建一篇空白文稿。'),
+                      EmptyHint(title: '这里还是空的', detail: '可以从开始录音入手，或先新建一篇空白文稿。'),
                     ],
                   )
                 : ListView.separated(
@@ -85,36 +93,5 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
     if (!ok) return;
     await ref.read(draftListProvider.notifier).delete(draft.id);
     if (mounted) showQuietSnack(context, '已删除。');
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            height: 1.2,
-            color: selected ? AppColors.ink : AppColors.inkFaint,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            decoration: selected ? TextDecoration.underline : TextDecoration.none,
-            decorationColor: AppColors.ink,
-            decorationThickness: 1,
-          ),
-        ),
-      ),
-    );
   }
 }

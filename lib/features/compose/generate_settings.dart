@@ -1,5 +1,6 @@
 import 'package:chengpian/core/theme/app_colors.dart';
 import 'package:chengpian/models/compose_options.dart';
+import 'package:chengpian/widgets/quiet_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GenerateSettingsPanel extends StatefulWidget {
@@ -50,15 +51,15 @@ class _GenerateSettingsPanelState extends State<GenerateSettingsPanel> {
       children: [
         _label('语气'),
         _row([
-          _choice('保留口语感', o.tone == VoiceTone.colloquial, () => _emit(o.copyWith(tone: VoiceTone.colloquial))),
-          _choice('更书面化', o.tone == VoiceTone.formal, () => _emit(o.copyWith(tone: VoiceTone.formal))),
+          InkChoice('保留口语感', o.tone == VoiceTone.colloquial, () => _emit(o.copyWith(tone: VoiceTone.colloquial))),
+          InkChoice('更书面化', o.tone == VoiceTone.formal, () => _emit(o.copyWith(tone: VoiceTone.formal))),
         ]),
         const SizedBox(height: 16),
         _label('目标字数'),
         _row([
-          _choice('简洁 800', o.targetWordCount == 800, () => _emit(o.copyWith(length: ArticleLength.concise))),
-          _choice('标准 1500', o.targetWordCount == 1500, () => _emit(o.copyWith(length: ArticleLength.standard))),
-          _choice('扩展 2000', o.targetWordCount == 2000, () => _emit(o.copyWith(length: ArticleLength.expanded))),
+          InkChoice('简洁 800', o.targetWordCount == 800, () => _emit(o.copyWith(length: ArticleLength.concise))),
+          InkChoice('标准 1500', o.targetWordCount == 1500, () => _emit(o.copyWith(length: ArticleLength.standard))),
+          InkChoice('扩展 2000', o.targetWordCount == 2000, () => _emit(o.copyWith(length: ArticleLength.expanded))),
         ]),
         const SizedBox(height: 8),
         Row(
@@ -91,7 +92,7 @@ class _GenerateSettingsPanelState extends State<GenerateSettingsPanel> {
           runSpacing: 6,
           children: [
             for (final s in ArticleStyle.values)
-              _choice(s.label, o.style == s, () => _emit(o.copyWith(style: s))),
+              InkChoice(s.label, o.style == s, () => _emit(o.copyWith(style: s))),
           ],
         ),
         const SizedBox(height: 12),
@@ -136,26 +137,6 @@ class _GenerateSettingsPanelState extends State<GenerateSettingsPanel> {
       );
 
   Widget _row(List<Widget> children) => Wrap(spacing: 8, runSpacing: 6, children: children);
-
-  Widget _choice(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          border: Border.all(color: selected ? AppColors.ink : AppColors.hairline),
-          color: selected ? AppColors.ink : Colors.transparent,
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: selected ? AppColors.paper : AppColors.ink,
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _toggle(String label, bool value, ValueChanged<bool> onChanged) {
     return Row(

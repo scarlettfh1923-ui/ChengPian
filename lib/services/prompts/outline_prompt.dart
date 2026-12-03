@@ -5,6 +5,8 @@ import 'package:chengpian/services/prompts/banned_phrases.dart';
 /// 提纲系统提示词：目标字数大约超过转写两倍时使用。
 /// 文本写在本文件，不在 widget 里拼接。
 abstract final class OutlinePrompt {
+  static String get defaultEditable => system;
+
   static String get system => '''
 你是「成篇」的提纲编辑，不是创意写手，也不是聊天助手。你只做一件事：根据作者的口述转写，整理一份作者可以改的成文提纲。正文还没有开始写，现在不要成文。
 

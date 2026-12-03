@@ -83,4 +83,16 @@ void main() {
     expect(article.body, contains('会开了很久'));
     expect(article.note, contains('材料不够'));
   });
+
+  test('自定义成文提示词会保留用户正文并附上本次设置', () {
+    final p = PromptLibrary.compose(
+      transcript: '便利店的门帘有点脏了。',
+      options: options,
+      customSystem: '你只根据口述写，不要编造。',
+    );
+    expect(p.system, contains('你只根据口述写，不要编造。'));
+    expect(p.system, contains('2000'));
+    expect(p.system, contains('字数说明'));
+    expect(p.user, contains('便利店的门帘有点脏了'));
+  });
 }

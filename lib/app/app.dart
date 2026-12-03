@@ -51,35 +51,56 @@ class SplashView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    return Scaffold(
+    return const Scaffold(
       backgroundColor: AppColors.paper,
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(32, top + 120, 32, 48),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '成篇',
-              style: TextStyle(
-                fontFamily: AppTheme.wenKai,
-                fontSize: 40,
-                height: 1.2,
-                color: AppColors.ink,
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _InkMark(size: 128),
+              SizedBox(height: 28),
+              Text(
+                '成篇',
+                style: TextStyle(
+                  fontFamily: AppTheme.wenKai,
+                  fontSize: 28,
+                  height: 1.2,
+                  color: AppColors.ink,
+                ),
               ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              '让表达自然成篇',
-              style: TextStyle(
-                fontFamily: AppTheme.wenKai,
-                fontSize: 16,
-                height: 1.5,
-                color: AppColors.inkMuted,
+              SizedBox(height: 8),
+              Text(
+                '让表达自然成篇',
+                style: TextStyle(
+                  fontFamily: AppTheme.wenKai,
+                  fontSize: 15,
+                  height: 1.5,
+                  color: AppColors.inkMuted,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _InkMark extends StatelessWidget {
+  const _InkMark({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Image.asset(
+        'assets/icon/chengpian-ink.png',
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
       ),
     );
   }

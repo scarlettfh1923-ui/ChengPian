@@ -1,7 +1,7 @@
 name: chengpian
 description: 成篇：让表达自然成篇
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.0
@@ -36,6 +36,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/licenses/LXGWWenKaiLite-OFL.txt
+    - assets/icon/chengpian-ink.png
+    - assets/icon/chengpian-mark.jpg
   fonts:
     - family: WenKai
       fonts:

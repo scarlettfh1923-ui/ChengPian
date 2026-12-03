@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:chengpian/models/app_settings.dart';
 import 'package:chengpian/models/compose_options.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -50,6 +52,9 @@ class SettingsRepository {
       notionLastSyncLabel: p.getString('notion_last_sync') ?? '尚未同步',
       hasApiKey: (api ?? '').isNotEmpty,
       hasNotionToken: (notion ?? '').isNotEmpty,
+      customComposePrompt: p.getString('custom_compose_prompt') ?? '',
+      customOutlinePrompt: p.getString('custom_outline_prompt') ?? '',
+      availableModels: _readModels(p.getString('available_models')),
     );
   }
 
@@ -70,6 +75,23 @@ class SettingsRepository {
     await p.setString('export_format', settings.defaultExport.name);
     await p.setString('notion_database_id', settings.notionDatabaseId);
     await p.setString('notion_last_sync', settings.notionLastSyncLabel);
+    await p.setString('custom_compose_prompt', settings.customComposePrompt);
+    await p.setString('custom_outline_prompt', settings.customOutlinePrompt);
+    await p.setString('available_models', jsonEncode(settings.availableModels));
+  }
+
+  static List<String> _readModels(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return const [];
+    try {
+      final data = jsonDecode(raw);
+      if (data is List) {
+        return [
+          for (final e in data)
+            if (e is String && e.trim().isNotEmpty) e.trim(),
+        ];
+      }
+    } catch (_) {}
+    return const [];
   }
 
   Future<String?> readApiKey() => _secure.read(key: _keyApi);

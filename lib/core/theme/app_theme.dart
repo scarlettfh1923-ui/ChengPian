@@ -71,7 +71,7 @@ abstract final class AppTheme {
       dialogTheme: const DialogThemeData(
         backgroundColor: AppColors.paper,
         elevation: 0,
-        shape: RoundedRectangleBorder(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
       ),
     );
   }

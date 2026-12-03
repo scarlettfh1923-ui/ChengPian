@@ -29,3 +29,23 @@ String greetingFor(DateTime now) {
   if (h < 22) return '晚上好。有一句想留下的话，可以先说出来。';
   return '夜深了。有一句想留下的话，可以先说出来。';
 }
+
+
+String formatCount(int n) {
+  final s = n.abs().toString();
+  final buf = StringBuffer();
+  if (n < 0) buf.write('-');
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+    buf.write(s[i]);
+  }
+  return buf.toString();
+}
+
+String formatMonthDay(DateTime t) => '${t.month}月${t.day}日';
+
+String formatMonthDayTime(DateTime t) {
+  final hh = t.hour.toString().padLeft(2, '0');
+  final mm = t.minute.toString().padLeft(2, '0');
+  return '${t.month}月${t.day}日 $hh:$mm';
+}

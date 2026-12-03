@@ -5,6 +5,7 @@ import 'package:chengpian/models/compose_options.dart';
 import 'package:chengpian/models/draft.dart';
 import 'package:chengpian/services/audio_import_service.dart';
 import 'package:chengpian/services/composition_service.dart';
+import 'package:chengpian/services/endpoint_policy.dart';
 import 'package:chengpian/services/draft_repository.dart';
 import 'package:chengpian/services/notion_service.dart';
 import 'package:chengpian/services/permission_service.dart';
@@ -129,7 +130,10 @@ final compositionServiceProvider = Provider<CompositionService>((ref) {
   return DefaultCompositionService();
 });
 
-Future<CompositionService> resolveCompositionService(WidgetRef ref) async {
+Future<CompositionService> resolveCompositionService(
+  WidgetRef ref, {
+  bool deepThinking = false,
+}) async {
   final settings = await ref.read(settingsProvider.future);
   if (!settings.hasRemoteEndpoint) {
     return ref.read(compositionServiceProvider);
@@ -138,11 +142,14 @@ Future<CompositionService> resolveCompositionService(WidgetRef ref) async {
   if (key == null || key.isEmpty) {
     return ref.read(compositionServiceProvider);
   }
+  final model = EndpointPolicy.resolveModelForSettings(settings, deepThinking: deepThinking);
   return RemoteCompositionService(
-    baseUrl: settings.baseUrl,
+    baseUrl: EndpointPolicy.effectiveBaseUrl(settings.baseUrl),
     apiKey: key,
-    model: settings.compositionModel,
+    model: model,
     timeoutSeconds: settings.timeoutSeconds,
+    customComposePrompt: settings.customComposePrompt,
+    customOutlinePrompt: settings.customOutlinePrompt,
   );
 }
 

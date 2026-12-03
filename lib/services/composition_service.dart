@@ -99,16 +99,12 @@ class DefaultCompositionService implements CompositionService {
     required int timeoutSeconds,
   }) async {
     if (apiKey.trim().isEmpty) {
-      return const ConnectionTestResult(ok: false, message: '还没有填写 API Key。');
+      return const ConnectionTestResult(ok: false, message: '还没有填写密钥。');
     }
-    if (baseUrl.trim().isEmpty) {
-      return const ConnectionTestResult(ok: false, message: '还没有填写 Base URL。');
-    }
-    if (model.trim().isEmpty) {
-      return const ConnectionTestResult(ok: false, message: '还没有填写模型名称。');
-    }
+    final url = baseUrl.trim().isEmpty ? 'https://api.deepseek.com' : baseUrl.trim();
+    final usedModel = model.trim().isEmpty ? 'deepseek-chat' : model.trim();
     try {
-      final uri = chatCompletionsUri(baseUrl);
+      final uri = chatCompletionsUri(url);
       final res = await _client
           .post(
             uri,
@@ -117,7 +113,7 @@ class DefaultCompositionService implements CompositionService {
               'Authorization': 'Bearer ${apiKey.trim()}',
             },
             body: jsonEncode({
-              'model': model.trim(),
+              'model': usedModel,
               'messages': [
                 {'role': 'user', 'content': '只回复一个字：好'},
               ],
@@ -127,14 +123,20 @@ class DefaultCompositionService implements CompositionService {
           )
           .timeout(Duration(seconds: timeoutSeconds.clamp(5, 180)));
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        return const ConnectionTestResult(ok: true, message: '连接正常。');
+        return ConnectionTestResult(ok: true, message: '已经接通，将使用 $usedModel。');
       }
-      return ConnectionTestResult(
-        ok: false,
-        message: '连接未成功（${res.statusCode}）。请检查地址、密钥和模型名。',
-      );
-    } catch (e) {
-      return ConnectionTestResult(ok: false, message: '连接失败：$e');
+      final code = res.statusCode;
+      final msg = switch (code) {
+        401 || 403 => '密钥好像不对，请检查后再贴一次。',
+        402 => '账户余额不足，暂时接不上。',
+        404 => '这个地址没有响应，请看看高级设置里的接口地址。',
+        429 => '这会儿请求太多，稍后再试。',
+        >= 500 => '服务暂时有些忙，稍后再试。',
+        _ => '还没接通，请检查密钥后再试。',
+      };
+      return ConnectionTestResult(ok: false, message: msg);
+    } catch (_) {
+      return const ConnectionTestResult(ok: false, message: '网络好像不通，请稍后再试。');
     }
   }
 }
@@ -145,6 +147,8 @@ class RemoteCompositionService implements CompositionService {
     required this.apiKey,
     required this.model,
     required this.timeoutSeconds,
+    this.customComposePrompt,
+    this.customOutlinePrompt,
     http.Client? client,
   }) : _client = client ?? http.Client();
 
@@ -152,6 +156,8 @@ class RemoteCompositionService implements CompositionService {
   final String apiKey;
   final String model;
   final int timeoutSeconds;
+  final String? customComposePrompt;
+  final String? customOutlinePrompt;
   final http.Client _client;
 
   Future<String> _chat(PromptMessages prompt, ComposeOptions options) async {
@@ -191,6 +197,7 @@ class RemoteCompositionService implements CompositionService {
       transcript: transcript,
       options: options,
       currentTitle: currentTitle,
+      customSystem: customOutlinePrompt,
     );
     final raw = await _chat(prompt, options);
     return parseOutline(raw);
@@ -208,6 +215,7 @@ class RemoteCompositionService implements CompositionService {
       options: options,
       currentTitle: currentTitle,
       outline: outline,
+      customSystem: customComposePrompt,
     );
     final content = await _chat(prompt, options);
     final parsed = parseTitledArticle(content);

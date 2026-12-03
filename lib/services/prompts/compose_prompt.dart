@@ -5,6 +5,9 @@ import 'package:chengpian/services/prompts/banned_phrases.dart';
 /// 成文系统提示词：按作者确认或修改后的提纲、转写和生成设置写正文。
 /// 硬性约束写在提示词正文里，不在界面层临时拼装。
 abstract final class ComposePrompt {
+  /// 设置页「恢复默认」用的可编辑底稿（按常见默认选项生成）。
+  static String get defaultEditable => system(const ComposeOptions());
+
   static String system(ComposeOptions options) {
     final target = options.clampedTarget;
     final think = options.deepThinking

@@ -13,8 +13,10 @@ import 'package:chengpian/models/article_outline.dart';
 import 'package:chengpian/models/draft.dart';
 import 'package:chengpian/services/export_service.dart';
 import 'package:chengpian/services/recording_service.dart';
+import 'package:chengpian/widgets/app_icons.dart';
 import 'package:chengpian/widgets/empty_hint.dart';
 import 'package:chengpian/widgets/hairline.dart';
+import 'package:chengpian/widgets/manuscript_paper.dart';
 import 'package:chengpian/widgets/quiet_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,13 +97,17 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       return ColoredBox(
         color: AppColors.paper,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(24, top + 24, 24, 24),
+          padding: EdgeInsets.fromLTRB(24, top + 28, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('创作', style: TextStyle(fontFamily: AppTheme.wenKai, fontSize: 28, color: AppColors.ink)),
               const EmptyHint(title: '还没有打开的文稿', detail: '可以从这里开始录音，或先开一篇空白稿。'),
-              QuietButton(label: '开始录音', filled: true, onTap: () => startNewRecording(ref, context)),
+              QuietButton(
+                label: '开始录音',
+                accent: true,
+                onTap: () => startNewRecording(ref, context),
+                leading: const LineIcon(LineIconKind.mic, size: 18, color: AppColors.cinnabar),
+              ),
               const SizedBox(height: 16),
               TextAction('新建空白文稿', onTap: () => createBlankAndOpen(ref)),
             ],
@@ -115,6 +121,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     final plan = planFor(transcriptWords: srcWords, targetWords: target);
     final thin = plan == ExpansionPlan.needMoreMaterial;
     final needOutline = plan != ExpansionPlan.direct;
+    final transcriptMeta = srcWords == 0 ? '暂无转写' : '${formatCount(srcWords)} 字';
 
     return ColoredBox(
       color: AppColors.paper,
@@ -143,29 +150,25 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   controller: _title,
                   style: const TextStyle(
                     fontFamily: AppTheme.wenKai,
-                    fontSize: 26,
-                    height: 1.35,
+                    fontSize: 24,
+                    height: 1.4,
                     color: AppColors.ink,
                   ),
                   decoration: const InputDecoration(hintText: '标题'),
                   onChanged: (_) => _scheduleSave(),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${draft.status.label}    ${countWords(_body.text.isNotEmpty ? _body.text : _transcript.text)} 字    ${formatTimeLabel(draft.updatedAt)}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.inkMuted),
-                ),
-                const SizedBox(height: 20),
-                _FoldHeader(
-                  title: '原始转写',
+                const SizedBox(height: 16),
+                const Hairline(),
+                _FoldRow(
+                  title: '转写文本',
+                  summary: transcriptMeta,
                   expanded: _showTranscript,
                   onToggle: () => setState(() => _showTranscript = !_showTranscript),
-                  trailing: TextAction('补录', onTap: () => startAppendRecording(ref, context)),
                 ),
                 if (_showTranscript) ...[
                   if (draft.isSampleTranscript)
                     const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
+                      padding: EdgeInsets.only(bottom: 8, top: 8),
                       child: Text(
                         '当前转写含示例文字。接入转写服务后，会换成录音原文。',
                         style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.inkMuted),
@@ -179,21 +182,28 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     decoration: const InputDecoration(hintText: '录音转写会出现在这里，也可以直接写。'),
                     onChanged: (_) => _scheduleSave(),
                   ),
-                  if (draft.audioPath != null && draft.transcript.trim().isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: TextAction('开始转写', onTap: () => transcribeCurrentDraft(ref, context)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 8),
+                    child: Row(
+                      children: [
+                        TextAction('补录', onTap: () => startAppendRecording(ref, context)),
+                        if (draft.audioPath != null && draft.transcript.trim().isEmpty) ...[
+                          const SizedBox(width: 16),
+                          TextAction('开始转写', onTap: () => transcribeCurrentDraft(ref, context)),
+                        ],
+                      ],
                     ),
-                  const SizedBox(height: 8),
+                  ),
                 ],
                 const Hairline(),
-                const SizedBox(height: 8),
-                _FoldHeader(
-                  title: '生成设置',
+                _FoldRow(
+                  title: '目标字数',
+                  summary: '${formatCount(target)} 字',
                   expanded: _showSettings,
                   onToggle: () => setState(() => _showSettings = !_showSettings),
                 ),
                 if (_showSettings) ...[
+                  const SizedBox(height: 8),
                   GenerateSettingsPanel(
                     options: draft.options,
                     onChanged: (options) async {
@@ -204,8 +214,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   ),
                   const SizedBox(height: 8),
                 ],
+                const Hairline(),
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 12),
+                  padding: const EdgeInsets.only(top: 12, bottom: 12),
                   child: Text(
                     _planLine(srcWords, target, plan),
                     style: const TextStyle(fontSize: 13, height: 1.55, color: AppColors.inkMuted),
@@ -246,22 +257,22 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   ),
                   const SizedBox(height: 24),
                 ],
-                const Hairline(),
-                const SizedBox(height: 16),
-                const Text('正文', style: TextStyle(fontSize: 12, color: AppColors.inkMuted)),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _body,
-                  minLines: 12,
-                  maxLines: null,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.wenKai,
-                    fontSize: 18,
-                    height: 1.9,
-                    color: AppColors.ink,
+                ManuscriptPaper(
+                  lineHeight: 18 * 1.9,
+                  padLeft: 0,
+                  child: TextField(
+                    controller: _body,
+                    minLines: 14,
+                    maxLines: null,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.wenKai,
+                      fontSize: 18,
+                      height: 1.9,
+                      color: AppColors.ink,
+                    ),
+                    decoration: const InputDecoration(hintText: '从这里写下去，或先录音、再成文。'),
+                    onChanged: (_) => _scheduleSave(),
                   ),
-                  decoration: const InputDecoration(hintText: '从这里写下去，或先录音、再成文。'),
-                  onChanged: (_) => _scheduleSave(),
                 ),
               ],
             ),
@@ -272,20 +283,23 @@ class _ComposePageState extends ConsumerState<ComposePage> {
             child: Row(
               children: [
                 Text(
-                  '${countWords(_body.text)} 字',
+                  '已写 ${formatCount(countWords(_body.text))} 字',
+                  style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  '目标 ${formatCount(target)} 字',
                   style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
                 const Spacer(),
-                TextAction('复制全文', onTap: () {
+                TextAction('复制', onTap: () {
                   final text = ExportService.toPlain(
                     draft.copyWith(title: _title.text, body: _body.text, transcript: _transcript.text),
                   );
                   copyText(context, text);
                 }),
-                const SizedBox(width: 16),
-                TextAction('导出 Markdown', onTap: () => _export(draft, markdown: true)),
-                const SizedBox(width: 16),
-                TextAction('导出纯文本', onTap: () => _export(draft, markdown: false)),
+                const SizedBox(width: 12),
+                TextAction('导出', onTap: () => _export(draft, markdown: true)),
               ],
             ),
           ),
@@ -322,7 +336,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     }
     ref.read(busyMessageProvider.notifier).set('正在整理提纲…');
     try {
-      final service = await resolveCompositionService(ref);
+      final service = await resolveCompositionService(ref, deepThinking: draft.options.deepThinking);
       final outline = await service.buildOutline(
         transcript: draft.transcript,
         options: draft.options,
@@ -360,7 +374,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     }
     ref.read(busyMessageProvider.notifier).set('正在成文…');
     try {
-      final service = await resolveCompositionService(ref);
+      final service = await resolveCompositionService(ref, deepThinking: draft.options.deepThinking);
       final result = await service.compose(
         transcript: draft.transcript,
         options: draft.options,
@@ -410,43 +424,45 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   }
 }
 
-class _FoldHeader extends StatelessWidget {
-  const _FoldHeader({
+class _FoldRow extends StatelessWidget {
+  const _FoldRow({
     required this.title,
+    required this.summary,
     required this.expanded,
     required this.onToggle,
-    this.trailing,
   });
 
   final String title;
+  final String summary;
   final bool expanded;
   final VoidCallback onToggle;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: onToggle,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                Text(title, style: const TextStyle(fontSize: 13, color: AppColors.inkMuted)),
-                const SizedBox(width: 8),
-                Text(
-                  expanded ? '收起' : '展开',
-                  style: const TextStyle(fontSize: 12, color: AppColors.inkFaint),
-                ),
-              ],
+    return InkWell(
+      onTap: onToggle,
+      overlayColor: WidgetStateProperty.all(AppColors.ink.withValues(alpha: 0.04)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 15, height: 1.3, color: AppColors.ink)),
+                  const SizedBox(height: 4),
+                  Text(summary, style: const TextStyle(fontSize: 12.5, height: 1.3, color: AppColors.inkMuted)),
+                ],
+              ),
             ),
-          ),
+            RotatedBox(
+              quarterTurns: expanded ? 3 : 2,
+              child: const LineIcon(LineIconKind.chevron, size: 16, color: AppColors.inkFaint, stroke: 1.4),
+            ),
+          ],
         ),
-        const Spacer(),
-        ?trailing,
-      ],
+      ),
     );
   }
 }
@@ -472,7 +488,10 @@ class _RecordingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final recording = phase == RecordPhase.recording;
     return Container(
-      color: AppColors.paperSunken,
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.hairline),
+        borderRadius: BorderRadius.circular(8),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
@@ -480,7 +499,7 @@ class _RecordingBar extends StatelessWidget {
             width: 8,
             height: 8,
             decoration: BoxDecoration(
-              color: recording ? AppColors.moss : AppColors.inkMuted,
+              color: recording ? AppColors.cinnabar : AppColors.inkMuted,
               shape: BoxShape.circle,
             ),
           ),

@@ -17,7 +17,7 @@ class AppShell extends ConsumerWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: AppColors.paper,
-      // 一级页不用 AppBar。底栏单独承担导航。
+      // 一级页只用底栏，不用 AppBar。
       body: Column(
         children: [
           Expanded(
@@ -92,19 +92,33 @@ class _TabItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         overlayColor: WidgetStateProperty.all(AppColors.ink.withValues(alpha: 0.04)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
           children: [
-            LineIcon(kind, size: 22, color: color, stroke: selected ? 1.6 : 1.3),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                height: 1.2,
-                color: color,
-                fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+            if (selected)
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 0),
+                  width: 22,
+                  height: 2,
+                  color: AppColors.cinnabar,
+                ),
               ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                LineIcon(kind, size: 22, color: color, stroke: selected ? 1.6 : 1.3),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.2,
+                    color: color,
+                    fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

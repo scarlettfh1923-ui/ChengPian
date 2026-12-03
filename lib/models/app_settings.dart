@@ -21,6 +21,9 @@ class AppSettings {
     this.notionLastSyncLabel = '尚未同步',
     this.hasApiKey = false,
     this.hasNotionToken = false,
+    this.customComposePrompt = '',
+    this.customOutlinePrompt = '',
+    this.availableModels = const [],
   });
 
   final String transcriptionModel;
@@ -33,9 +36,15 @@ class AppSettings {
   final String notionLastSyncLabel;
   final bool hasApiKey;
   final bool hasNotionToken;
+  final String customComposePrompt;
+  final String customOutlinePrompt;
+  final List<String> availableModels;
 
-  bool get hasRemoteEndpoint =>
-      hasApiKey && baseUrl.trim().isNotEmpty && compositionModel.trim().isNotEmpty;
+  /// 只要有密钥即可接入；地址为空时按 DeepSeek 官方接口。
+  bool get hasRemoteEndpoint => hasApiKey;
+
+  bool get hasCustomComposePrompt => customComposePrompt.trim().isNotEmpty;
+  bool get hasCustomOutlinePrompt => customOutlinePrompt.trim().isNotEmpty;
 
   AppSettings copyWith({
     String? transcriptionModel,
@@ -48,6 +57,9 @@ class AppSettings {
     String? notionLastSyncLabel,
     bool? hasApiKey,
     bool? hasNotionToken,
+    String? customComposePrompt,
+    String? customOutlinePrompt,
+    List<String>? availableModels,
   }) {
     return AppSettings(
       transcriptionModel: transcriptionModel ?? this.transcriptionModel,
@@ -60,6 +72,9 @@ class AppSettings {
       notionLastSyncLabel: notionLastSyncLabel ?? this.notionLastSyncLabel,
       hasApiKey: hasApiKey ?? this.hasApiKey,
       hasNotionToken: hasNotionToken ?? this.hasNotionToken,
+      customComposePrompt: customComposePrompt ?? this.customComposePrompt,
+      customOutlinePrompt: customOutlinePrompt ?? this.customOutlinePrompt,
+      availableModels: availableModels ?? this.availableModels,
     );
   }
 }
